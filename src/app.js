@@ -19,20 +19,30 @@ let rebooted = false
 
 let port = false
 
+let active_ = false
+
+let popUpShow = false
+
 function showOrHidePopUp(){
-  let popUpShow = false
   const bootloader = $_selector(".firmwareBlock .bootloader")
-  bootloader.addEventListener('click', (e)=>{
+  const bootEvent = (e)=>{
     if(e){
       $_selector(".popUp .statusPopUp").textContent = "Are you sure to reboot?"
       popUpShow = true
       checkPopUp(popUpShow)
+      active_ = true
     }
-  })
+  }
+  bootloader.addEventListener('click', bootEvent)
+  if(active_){
+    active_ = false
+    bootloader.removeEventListener('click', bootEvent)
+  }
 
   const popUpSure = $_selector('.popUpBlockButtons .popUpSure')
-    popUpSure.addEventListener('click', async(e)=>{
+  const popUpEvent = async(e)=>{
       if(e){
+        active_ = true
         $_selector(".content").style.backgroundColor =  'transparent';
         popUpShow = false
         checkPopUp(popUpShow)
@@ -41,28 +51,53 @@ function showOrHidePopUp(){
           rebooted = rebootOrnot
         }else{
           await flash(port)
+          rebooted = false
         }
       }
-    })
+    }
+  popUpSure.addEventListener('click', popUpEvent)
+  if(active_){
+    popUpSure.removeEventListener('click', popUpEvent)
+    active_ = false
+  }
 
   const popUpCancel = $_selector('.popUpBlockButtons .popUpCancel')
-  popUpCancel.addEventListener('click', (e)=>{
+  const popUpCancelEvent = (e)=>{
     if(e){
       popUpShow = false
       checkPopUp(popUpShow)
+      active_ = true
     }
-  })
-
+  }
+  popUpCancel.addEventListener('click', popUpCancelEvent)
+  if(active_){
+    popUpCancel.removeEventListener('click', popUpCancelEvent)
+    active_ = false
+  }
   const flash_ = $_selector(".firmwareBlock .flash")
-  flash_.addEventListener('click', async(e)=>{
-    port = await backend.request(SAMBA);
-
+  const flashEvent = async(e)=>{
+    const file = $_selector('.firmwareBlock .custom-file-upload .image')
+    if(file.files.length === 0 || file.files[0].type!='application/octet-stream'){
+      setStatusError("Error: select .bin first.")
+    }else if(!rebooted){
+      setStatusError("Error: reboot first.")
+    }
+    else{
+      port = await backend.request(SAMBA);
+    }
+    active_ = true
     if(e && port){
       $_selector(".popUp .statusPopUp").textContent = "Are you sure to flash?"
       popUpShow = true
       checkPopUp(popUpShow)
     }
-  })
+  }
+
+  flash_.addEventListener('click', flashEvent)
+  if(active_){
+    flash_.removeEventListener('click', flashEvent)
+    active_ = false
+  }
 }
 
 showOrHidePopUp()
@@ -275,10 +310,15 @@ if (!backend) {
   $_selector('.unsupported').hidden = false;
   for (const class_ of ['.header .connectButton', '.firmwareBlock .bootloader', '.firmwareBlock .flash']) $_selector(class_).disabled = true;
 } else {
-  backend.events.addEventListener('connect', () => act(tryReconnect));
+  const backendEvent = () => {act(tryReconnect), active_ = true}
+  backend.events.addEventListener('connect', backendEvent);
   setInterval(() => act(tryReconnect), 1000);
   $_selector('.header .connectButton').onclick = () => act(toggleConnection);
   $_selector('.firmwareBlock .bootloader').onclick = () => act(showOrHidePopUp);
+  if(active_){
+    backend.events.removeEventListener('connect', backendEvent)
+    active_ = false
+  }
   // $_selector('.popUpBlockButtons .popUpSure').onClick = () => {console.log(rebooted)}
 }
 
@@ -288,36 +328,51 @@ $_selector('.clear').onclick = () => {
   $_selector('.consoleInfo .log').textContent = '';
   $_selector('.terminalOptions .count').textContent = 'lines 0';
 };
-$_selector('.inputInConsole .terminalSendButton').addEventListener("click", (e)=>{
+const inputEvent = (e)=>{
   e.preventDefault();
   sendInfo()
-})
-
+  active_ = true
+}
+$_selector('.inputInConsole .terminalSendButton').addEventListener("click", inputEvent)
+if(active_){
+  $_selector('.inputInConsole .terminalSendButton').removeEventListener("click", inputEvent)
+  active_ = false
+}
 function selectFile(){
   const file = $_selector(".custom-file-upload .image")
   const name = $_selector('.custom-file-upload .btn')
-  file.addEventListener("change", ()=>{
+  const fileEvent = () => {
     const fileName = file.files[0]
     if(fileName){
       name.textContent = fileName.name
     }else{
       name.textContent = "Select file..."
     }
-  })
+  }
+  file.addEventListener("change", fileEvent)
+  if(active_){
+    file.removeEventListener("change", fileEvent)
+    active_ = false
+  }
 }
 selectFile()
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.repeat) {
+const keyDownEvent = (e) => {
+    if (e.key === 'Enter' && !e.repeat && !popUpShow) {
         const active = document.activeElement;
         const inConsole = active && active.closest('.inputInConsole');
         if (inConsole || active === document.body) {
             e.preventDefault();
             sendInfo();
         }
+      active_ = true   
     }
-});
-
+}
+document.addEventListener('keydown', keyDownEvent);
+if(active_){
+  document.removeEventListener('keydown', keyDownEvent)
+  active_ = false
+}
 $_selector('.inputInConsole .terminalInput').onkeydown = (e) => {
   if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
   e.preventDefault();
