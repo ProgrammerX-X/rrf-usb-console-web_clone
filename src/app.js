@@ -15,7 +15,9 @@ const lines = [];             // the whole session, for export
 const history = [];
 let historyAt = 0;
 
-let rebooted = false
+// let rebooted = false
+
+// let flashed = false
 
 let port = false
 
@@ -23,11 +25,17 @@ let active_ = false
 
 let popUpShow = false
 
+let flashButt = false
+
+let rebootButt = false
+
+// console.log(rebooted)
 function showOrHidePopUp(){
   const bootloader = $_selector(".firmwareBlock .bootloader")
   const bootEvent = (e)=>{
     if(e){
       $_selector(".popUp .statusPopUp").textContent = "Are you sure to reboot?"
+      rebootButt = true
       popUpShow = true
       checkPopUp(popUpShow)
       active_ = true
@@ -41,20 +49,19 @@ function showOrHidePopUp(){
 
   const popUpSure = $_selector('.popUpBlockButtons .popUpSure')
   const popUpEvent = async(e)=>{
-      if(e){
-        active_ = true
-        $_selector(".content").style.backgroundColor =  'transparent';
-        popUpShow = false
-        checkPopUp(popUpShow)
-        if(!rebooted){
-          let rebootOrnot = await rebootToBootloader(true)
-          rebooted = rebootOrnot
-        }else{
-          await flash(port)
-          rebooted = false
-        }
+    if(e){
+      active_ = true
+      $_selector(".content").style.backgroundColor =  'transparent';
+      popUpShow = false
+      checkPopUp(popUpShow)
+      if(rebootButt){
+        rebootToBootloader(true)
+      }
+      if(flashButt){
+        flash(port)
       }
     }
+  }
   popUpSure.addEventListener('click', popUpEvent)
   if(active_){
     popUpSure.removeEventListener('click', popUpEvent)
@@ -79,10 +86,7 @@ function showOrHidePopUp(){
     const file = $_selector('.firmwareBlock .custom-file-upload .image')
     if(file.files.length === 0 || file.files[0].type!='application/octet-stream'){
       setStatusError("Error: select .bin first.")
-    }else if(!rebooted){
-      setStatusError("Error: reboot first.")
-    }
-    else{
+    }else{
       port = await backend.request(SAMBA);
     }
     active_ = true
@@ -90,6 +94,7 @@ function showOrHidePopUp(){
       $_selector(".popUp .statusPopUp").textContent = "Are you sure to flash?"
       popUpShow = true
       checkPopUp(popUpShow)
+      flashButt = true
     }
   }
 
@@ -196,8 +201,10 @@ async function toggleConnection() {
     await link.close();
     return;
   }
+  // console.log(rebooted)
   const port = await backend.request(DUET3, SAMBA);
   if (backend.is(port, SAMBA)) {
+    // rebooted = true
     throw new Error('This board is in its ROM bootloader and has no console. Choose the firmware below and press Flash.');
   }
   await openConsole(port);
@@ -233,34 +240,42 @@ async function chosenImage() {
   }
 }
 
+let sended = false
+
 async function rebootToBootloader(bootStart) {
-  if (!link){
-     setStatusError('Error: connect to the board first');
-  }else{
-    let chooseResp = await chosenImage();                             // never open the one-way door without usable firmware in hand
-    if(bootStart==true && chooseResp.reboot==true){
-      // if (!confirm('Reboot the board into its ROM bootloader?\n\nIt will not start its firmware again until new firmware has been flashed in step 3.')) return;
-      reconnect = false;
-      await sendLine('M999 P"ERASE"');
-      $_selector('.flash-status').textContent = 'Sent. When the board has re-enumerated as a bootloader, press Flash.';
-      $_selector('.flash-status').classList.add('successful')
-      return true
+  try{
+    if (!link){
+      setStatusError('Error: connect to the board first');
     }else{
-      return false
+      let chooseResp = await chosenImage();                             // never open the one-way door without usable firmware in hand
+      if(bootStart==true && chooseResp.reboot==true && !sended){
+        // if (!confirm('Reboot the board into its ROM bootloader?\n\nIt will not start its firmware again until new firmware has been flashed in step 3.')) return;
+        reconnect = false;
+        await sendLine('M999 P"ERASE"');
+        $_selector('.flash-status').textContent = 'Sent. When the board has re-enumerated as a bootloader, press Flash.';
+        $_selector('.flash-status').classList.add('successful')
+        rebootButt = false
+        sended = true
+        return true
+      }else{
+        return false
+      }
     }
+  }catch(e){
+    return e
   }
 }
 
 async function flash(port) {
-  const boot = await backend.open(port, 921600);
-  const { file, image } = await chosenImage();
   const bar = $_selector('.firmwareBlock .progress');
-  const note = $_selector('.flash-status');
-  flashing = true;
   bar.hidden = false;
-  $_selector('.firmwareBlock .flash').disabled = true;
-  log(`--- flashing ${file.name} (${image.length} bytes) ---`);
+  const boot = await backend.open(port, 921600);
+  const note = $_selector('.flash-status');
   try {
+    const { file, image } = await chosenImage();
+    flashing = true;
+    $_selector('.firmwareBlock .flash').disabled = true;
+    log(`--- flashing ${file.name} (${image.length} bytes) ---`);
     setStatusError('')
     const result = await flashFirmware(boot, image, (stage, done, total) => {
       bar.max = total;
@@ -271,14 +286,17 @@ async function flash(port) {
     note.textContent = `Flashed ${file.name} to ${result.chip} (${result.pages} pages, verified). The board is restarting; power-cycle it if the console does not come back.`;
     log(`--- flashed and verified, ${result.chip} ---`);
     reconnect = true;
+    sended = false
+    // rebooted = false;
   } catch (e) {
+    note.classList.remove('successful')
     note.classList.add('bad')
     note.textContent = `Failed: ${e.message}. The board is still in the bootloader; press Flash to try again.`;
     log(`--- flashing failed: ${e.message} ---`);
-    // throw e;
     setStatusError(e)
   } finally {
     flashing = false;
+    flashButt = false
     bar.hidden = true;
     $_selector('.firmwareBlock .flash').disabled = false;
     await boot.close();
