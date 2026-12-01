@@ -248,6 +248,7 @@ async function rebootToBootloader(bootStart) {
       setStatusError('Error: connect to the board first');
     }else{
       let chooseResp = await chosenImage();                             // never open the one-way door without usable firmware in hand
+      console.log(chooseResp, 1)
       if(bootStart==true && chooseResp.reboot==true && !sended){
         // if (!confirm('Reboot the board into its ROM bootloader?\n\nIt will not start its firmware again until new firmware has been flashed in step 3.')) return;
         reconnect = false;
@@ -262,6 +263,7 @@ async function rebootToBootloader(bootStart) {
       }
     }
   }catch(e){
+    setStatusError(e)
     return e
   }
 }
