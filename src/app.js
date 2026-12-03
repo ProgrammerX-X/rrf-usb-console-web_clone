@@ -256,6 +256,7 @@ async function rebootToBootloader(bootStart) {
       if(bootStart==true && chooseResp.reboot==true && !sended){
         // if (!confirm('Reboot the board into its ROM bootloader?\n\nIt will not start its firmware again until new firmware has been flashed in step 3.')) return;
         reconnect = false;
+        await sendLine('');
         await sendLine('M999 P"ERASE"');
         $_selector('.flash-status').textContent = 'Sent. When the board has re-enumerated as a bootloader, press Flash.';
         $_selector('.flash-status').classList.add('successful')
