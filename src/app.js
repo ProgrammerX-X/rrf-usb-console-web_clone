@@ -176,7 +176,11 @@ async function openConsole(port) {
   opened.closed.then(() => {
     if (link !== opened) return;
     link = null;
-    opened.close();
+    // After M999 P"ERASE" the bootloader comes up on the same device path, and Firefox would give
+    // this object, still carrying the firmware's ids, to the next request.
+    opened.close().then(() => {
+      if (sended) port.forget();
+    });
     log('--- disconnected ---');
     $_selector('.header .connect').textContent = 'Connect';
     setStatus(reconnect ? 'Board disconnected. Waiting for it to come back; press Connect if it does not reconnect by itself.' : 'Not connected', true);
@@ -273,6 +277,7 @@ async function flash(port) {
   bar.hidden = false;
   const boot = await backend.open(port, 921600);
   const note = $_selector('.flash-status');
+  let flashed = false;
   try {
     const { file, image } = await chosenImage();
     flashing = true;
@@ -289,7 +294,7 @@ async function flash(port) {
     log(`--- flashed and verified, ${result.chip} ---`);
     reconnect = true;
     sended = false
-    // rebooted = false;
+    flashed = true;
   } catch (e) {
     note.classList.remove('successful')
     note.classList.add('bad')
@@ -302,6 +307,12 @@ async function flash(port) {
     bar.hidden = true;
     $_selector('.firmwareBlock .flash').disabled = false;
     await boot.close();
+    
+    // Firefox hands out one port object per device path and keeps the ids it had when first picked,
+    // so a port picked as the bootloader would still claim to be one once the firmware is back.
+    // Not after a failure: Chrome gives the retry the same object back, and over WebUSB that object
+    // can no longer be opened once forgotten.
+    if (flashed && backend.is(port, SAMBA)) await port.forget();
   }
 }
 
