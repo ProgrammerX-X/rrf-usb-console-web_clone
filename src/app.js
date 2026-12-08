@@ -29,23 +29,28 @@ let flashButt = false
 
 let rebootButt = false
 
+let blockator = true
+
 // console.log(rebooted)
 function showOrHidePopUp(){
+  // if(!blockator){
   const bootloader = $_selector(".firmwareBlock .bootloader")
   const bootEvent = (e)=>{
-    if(e){
+    if(e && !blockator){
       $_selector(".popUp .statusPopUp").textContent = "Are you sure to reboot?"
       rebootButt = true
       popUpShow = true
       checkPopUp(popUpShow)
       active_ = true
+      console.log(blockator)
     }
   }
-  bootloader.addEventListener('click', bootEvent)
-  if(active_){
-    active_ = false
-    bootloader.removeEventListener('click', bootEvent)
-  }
+    bootloader.addEventListener('click', bootEvent)
+    if(active_){
+      active_ = false
+      bootloader.removeEventListener('click', bootEvent)
+    }
+    // }
 
   const popUpSure = $_selector('.popUpBlockButtons .popUpSure')
   const popUpEvent = async(e)=>{
@@ -203,6 +208,8 @@ async function toggleConnection() {
   if (link) {
     reconnect = false;
     await link.close();
+    blockator = true
+    setClassStylesForButtons($_selector('.firmwareBlock .bootloader'))
     return;
   }
   // console.log(rebooted)
@@ -210,6 +217,9 @@ async function toggleConnection() {
   if (backend.is(port, SAMBA)) {
     // rebooted = true
     throw new Error('This board is in its ROM bootloader and has no console. Choose the firmware below and press Flash.');
+  }else{
+    blockator = false
+    setClassStylesForButtons($_selector('.firmwareBlock .bootloader'))
   }
   await openConsole(port);
 }
@@ -246,6 +256,16 @@ async function chosenImage() {
 
 let sended = false
 
+async function setClassStylesForButtons(button){
+  if(blockator){
+    button.classList.add('blockButton')
+    button.classList.remove('terminalSendButton')
+  }else{
+    button.classList.remove('blockButton')
+    button.classList.add('terminalSendButton')
+  }
+}
+
 async function rebootToBootloader(bootStart) {
   try{
     if (!link){
@@ -262,6 +282,8 @@ async function rebootToBootloader(bootStart) {
         $_selector('.flash-status').classList.add('successful')
         rebootButt = false
         sended = true
+        blockator = true
+        setClassStylesForButtons($_selector('.firmwareBlock .bootloader'))
         return true
       }else{
         return false
@@ -296,6 +318,7 @@ async function flash(port) {
     reconnect = true;
     sended = false
     flashed = true;
+    blockator = false
   } catch (e) {
     note.classList.remove('successful')
     note.classList.add('bad')
@@ -340,13 +363,18 @@ if (!backend) {
     ? 'This browser has neither Web Serial nor WebUSB. Use Chrome, Edge or Opera, or desktop Firefox 151 or newer.'
     : `USB access is blocked because this page was opened over plain HTTP at ${location.host}. Open it at http://localhost or over HTTPS.`;
   $_selector('.unsupported').hidden = false;
-  for (const class_ of ['.header .connectButton', '.firmwareBlock .bootloader', '.firmwareBlock .flash']) $_selector(class_).disabled = true;
+  // for (const class_ of ['.header .connectButton', '.firmwareBlock .bootloader', '.firmwareBlock .flash']) $_selector(class_).disabled = true;
 } else {
   const backendEvent = () => {act(tryReconnect), active_ = true}
   backend.events.addEventListener('connect', backendEvent);
   setInterval(() => act(tryReconnect), 1000);
   $_selector('.header .connectButton').onclick = () => act(toggleConnection);
-  $_selector('.firmwareBlock .bootloader').onclick = () => act(showOrHidePopUp);
+
+  if(blockator){
+      $_selector('.firmwareBlock .bootloader').classList.add('blockButton')
+      $_selector('.firmwareBlock .bootloader').classList.remove('terminalSendButton')
+  }
+  
   if(active_){
     backend.events.removeEventListener('connect', backendEvent)
     active_ = false

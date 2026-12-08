@@ -268,3 +268,15 @@ body{
     transition: color 0.2s ease;
     color: #a71c00;
 }
+.blockButton{
+    height: var(--heightTerminalElements);
+    background-color: #434343;
+    border-radius: 0.5em;
+    transform: translateX(-20%);
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #4B1005;
+    cursor:pointer;
+    color: #9A9999;
+}
