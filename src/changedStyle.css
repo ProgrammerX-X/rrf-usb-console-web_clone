@@ -18,7 +18,7 @@ body{
 .content{
     display: flex;
     padding: 1em;
-    margin-left: 3em;
+    margin: 1em;
     flex-direction: column;
 }
 
@@ -61,7 +61,7 @@ body{
     padding-left:2em;
     padding-right:2em;
     border-radius:1em;
-    padding-bottom: 5em
+    padding-bottom: 2em
 }
 
 .consoleInfo{
@@ -127,6 +127,8 @@ body{
     justify-content: center;
     border: 1px solid #8F2410;
     cursor:pointer;
+    padding-left:0.5em;
+    padding-right:0.5em
 }
 .terminalSendButtonText{
     font-size: 1.2em
@@ -171,6 +173,7 @@ body{
     border-radius: 0.4em;
     cursor:pointer;
     width: auto;
+    font-size: 1.1em;
     padding:0.5em
 }
 
@@ -185,6 +188,7 @@ body{
     padding-right: 0.5em;
     margin-left: 3em;
     text-align: center;
+    font-size: 1.1em;
 }
 
 .flash{
@@ -194,6 +198,7 @@ body{
     width: 20%;
     margin-left:1.5em;
     padding:0.5em;
+    font-size: 1.1em;
 }
 
 .firmwareBlock{
@@ -279,4 +284,10 @@ body{
     border: 1px solid #4B1005;
     cursor:pointer;
     color: #9A9999;
+    padding-left:0.5em;
+    padding-right:0.5em
+}
+
+.nameConsole{
+    color:#F5F5F5
 }

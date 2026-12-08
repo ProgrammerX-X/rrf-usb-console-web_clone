@@ -1,0 +1,27 @@
+/* 768 × 1024  (Tablet) */
+
+@media (max-width: 768px) {
+    .nameConsole{
+        font-size: 1.8em
+    }
+    .flash{
+        padding-left:1em;
+        padding-right:1em;
+    }
+    .connectButton{
+        width:12em;
+        height:3em
+    }
+    .connect{
+        font-size:1.2em
+    }
+    .connectionStatus{
+        font-size: 0.9em
+    }
+    .firmwareRec{
+        font-size: 1.2em
+    }
+    li{
+        font-size: 0.9em
+    }
+}
