@@ -34,6 +34,10 @@
     .terminalOptions{
         /* display:none */
     }
+    
+    .popUpBlockButtons{
+        width:70%
+    }
 }
 @media (max-width: 480px){
     /* .unsupported{
@@ -112,9 +116,7 @@
         height: 2em
     }
     .terminalOptionsButtons{
-        /* display:flex; */
         width:100%;
-        /* flex-direction: column; */
         justify-content: space-between;
         font-size: 0.9em
     }
@@ -130,7 +132,7 @@
     }
     .termOpSettings{
         margin:0;
-        width:39%
+        width:35%
     }
     .count{
         font-size: 0.7em
@@ -177,9 +179,6 @@
     }
     .progress{
         width: 100%
-    }
-    .popUpBlock{
-        width:auto
     }
     .popUpBlockButtons,
     .popUp{
