@@ -2,3 +2,169 @@
 390 × 844   (iPhone)
 1440 × 900  (Laptop)
 1920 × 1080 (Desktop) */
+@media (max-width: 644px){
+    .header{
+        /* justify-content: space-between; */
+        align-items: center;
+    }
+    .nameConsole{
+        font-size: 1.5em;
+        width:5em
+    }
+    .connectDiv{
+        /* flex-direction: column; */
+    }
+     .connectButton{
+        /* margin-bottom:0; */
+        width: 10em;
+        height: 3em
+    }
+    .connect{
+        font-size: 1.2em;
+    }
+    /* .marg{
+        margin:0
+    } */
+    .connectionStatus{
+        /* margin-top:0; */
+        margin-left: 0.1em;
+        font-size: 0.8em;
+        /* padding-top: 0.5em */
+    }
+    .terminalOptions{
+        /* display:none */
+    }
+}
+@media (max-width: 480px){
+    /* .unsupported{
+
+    } */
+    body{
+        padding:0
+    }
+    .content{
+        /* padding:0.8em; */
+        margin:0.2em
+    }
+    .header{
+        flex-direction: column;
+        align-items: start;
+    }
+    .nameConsole{
+        width:auto
+    }
+    .connectDiv{
+        flex-direction: row;
+        align-items: center;
+        margin: 0 0 2em 0;
+        width:100%
+    }
+    .connectButton{
+        margin:0
+    }
+    .connectionStatus{
+        margin:0em 0em 0em 2em
+    }
+    .connect{
+        font-size: 1.1em
+    }
+    .consoleBlock{
+        border-radius: 1em;
+        padding: 0em 0.5em 0.3em 0.5em;
+        max-height:30em;
+        height: 25em;
+    }
+    .consoleBlock h2{
+        font-size: 1.25em;
+        margin: 0.7em 0em 0.4em 0em
+    }
+    .consoleInfo{
+        margin:0;
+        padding:0;
+        display: contents;
+        max-height:20em;
+        height:100%
+    }
+    .log{
+        font-size: 0.8em;
+        max-height: 25em;
+        padding: 0;
+        overflow-x:hidden;
+        height: 25em;
+        margin:0
+    }
+    .inputInConsole{
+        flex-direction: column;
+        margin:0
+    }
+    .terminalInputDiv{
+        width:100%
+    }
+    .terminalInput{
+        height: 2em;
+        width:100%;
+    }
+    .terminalInput::placeholder{
+        font-size: 0.9em
+    }
+    .terminalSendButton{
+        height: 2em
+    }
+    .terminalOptionsButtons{
+        /* display:flex; */
+        width:100%;
+        /* flex-direction: column; */
+        justify-content: space-between;
+        font-size: 0.9em
+    }
+    .export{
+        width:auto
+    }
+    .terminalOptions{
+        width:100%;
+        flex-direction: column;
+        align-items: end;
+        margin-top:2em;
+
+    }
+    .termOpSettings{
+        margin:0;
+        width:39%
+    }
+    .count{
+        font-size: 0.7em
+    }
+    .firmwareRec{
+        font-size:1.2em
+    }
+    .firmwareBlock{
+        font-size: 0.8em;
+        display:flex;
+        flex-direction: column;
+        align-items: start;
+        width:100%
+    }
+    .unsupported{
+        font-size: 0.8em;
+        margin:0
+    }
+    .blockButton{
+        transform: translateX(0);
+    }
+    .flashWidth{
+        width: 100%
+    }
+    .custom-file-upload,
+    .bootloader,
+    .flash
+    {
+        width:100%;
+        margin:0;
+        padding:0.2em;
+        transform:translateX(0);
+        margin-top: 0.5em
+    }
+    .explainText{
+        font-size: 0.9em
+    }
+}

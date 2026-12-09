@@ -22,14 +22,17 @@
             </div>
         </div>
         
-        <div class="content">
-            <div class="header">
-                <h1 class = "nameConsole">RRF USB Console</h1>
+        <div class="header">
+            <h1 class = "nameConsole">RRF USB Console</h1>
+            <div class ='connectDiv'>
                 <div class="connectButton marg">
                     <img style="margin-left:0.8em" src="./src/images/idexStar.png" heigth="10" width="10"/><h2 style="margin-left:0.8em; padding-right: 0.5em" class="connect">Connect</h2>
                 </div>
                 <p class="connectionStatus marg">Not connected</p>
             </div>
+        </div>
+
+        <div class="content">
             <p class="unsupported" hidden></p>
             
             <div class="consoleBlock">
@@ -39,7 +42,7 @@
                      <pre class="log"></pre>
                 </div>
                 <div class="inputInConsole">
-                    <div style="display:flex; width: 80%">
+                    <div class = "terminalInputDiv">
                         <input class="terminalInput" placeholder="G-code, e. g. M115">
                         </input>
                         <div class="terminalSendButton" tabindex="0" role="button">
@@ -47,12 +50,15 @@
                         </div>
                     </div>
                     <div class="terminalOptions">
-                        <div class="termOpSettings clear">
-                            <span class="terminalSendButtonText">Clear</span>
+                        <div class ="terminalOptionsButtons">
+                            <div class="termOpSettings clear">
+                                <span class="terminalSendButtonText">Clear</span>
+                            </div>
+                            <div class="termOpSettings export">
+                                <span class="terminalSendButtonText">Export .txt</span>
+                            </div>
                         </div>
-                        <div class="termOpSettings export">
-                            <span class="terminalSendButtonText">Export .txt</span>
-                        </div>
+                    
                         <p class="count"></p>
                     </div>
                 </div>
@@ -61,32 +67,32 @@
 
             <div>
                 <h2 class="firmwareRec">Firmware Recovery</h2>
-                <ol>
-                    <li>
+                <!-- <ol>
+                    <li> -->
                         <div class="firmwareBlock">
-                            Choose the mainboard firmware: 
+                            1. Choose the mainboard firmware: 
                             <label class="custom-file-upload ">
                                 <input type="file" hidden class="image" accept=".bin">
                                 <span class="btn">Select file...</span>
                             </label>
                         </div>
-                    </li>
-                    <li>
+                    <!-- </li>
+                    <li> -->
                         <div class="firmwareBlock">
-                            <span style="line-height: 2">Put the board into its ROM bootloader: fit the ERASE jumper and power-cycle or click "Reboot or bootloader":</span>
+                            <span style="line-height: 2">2. Put the board into its ROM bootloader: fit the ERASE jumper and power-cycle or click "Reboot or bootloader":</span>
                             <div class="terminalSendButton bootloader"><span>Reboot or bootloader</span></div>
                         </div>
-                        <span style="line-height: 2;">The board will not start its firmware again until step 3 has finished.</span>
+                        <span class="explainText">The board will not start its firmware again until step 3 has finished.</span>
                         <p class="flash-status" class="note"></p>
-                    </li>
-                    <li>
-                        <div class="firmwareBlock" style="width: 25%">
-                            <span>Flash it:</span>
+                    <!-- </li>
+                    <li> -->
+                        <div class="firmwareBlock flashWidth">
+                            <span>3. Flash it:</span>
                             <div class="terminalSendButton flash"><span>Flash</span></div>
                             <progress class="progress" value="0" max="1" hidden></progress>
                         </div>
-                    </li>
-                </ol>
+                    <!-- </li>
+                </ol> -->
             </div>
         </div>
     </body>

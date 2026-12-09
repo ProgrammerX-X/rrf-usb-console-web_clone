@@ -14,11 +14,11 @@ body{
     font-family: 'Inter';
     margin:0;
     color: white;
+    padding: 1em;
+    margin: 1em;
 }
 .content{
     display: flex;
-    padding: 1em;
-    margin: 1em;
     flex-direction: column;
 }
 
@@ -290,4 +290,22 @@ body{
 
 .nameConsole{
     color:#F5F5F5
+}
+.connectDiv{
+    display:flex;
+    align-items: end;
+}
+.terminalInputDiv{
+    display:flex; 
+    width: 80%
+}
+.terminalOptionsButtons{
+    display: flex;
+}
+.flashWidth{
+    width: 25%
+}
+.explainText{
+    line-height: 2;
+    color: #ff8989
 }
