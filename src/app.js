@@ -118,10 +118,12 @@ function checkPopUp(popUpShow){
       $_selector(".content").style.filter = 'blur(5px)'
       popUp.style.display = 'flex'
       $_selector("body").style.overflowY = 'hidden'
+      $_selector("body").style.margin = '0em'
       $_selector(".content").style.backgroundColor =  '#0F0F0F87';
     }else{
       $_selector(".content").style.filter = 'blur(0px)'
       popUp.style.display = 'none'
+      $_selector("body").style.margin = '1em'
       $_selector("body").style.overflowY = 'auto'
       $_selector(".content").style.backgroundColor =  'transparent';
     }
@@ -177,6 +179,8 @@ async function openConsole(port) {
   reconnect = true;
   $_selector('.header .connect').textContent = 'Disconnect';
   setStatus('Connected');
+  blockator = false
+  setClassStylesForButtons($_selector('.firmwareBlock .bootloader'))
   log('--- connected ---');
   opened.closed.then(() => {
     if (link !== opened) return;
@@ -188,6 +192,8 @@ async function openConsole(port) {
     });
     log('--- disconnected ---');
     $_selector('.header .connect').textContent = 'Connect';
+    blockator = true
+    setClassStylesForButtons($_selector('.firmwareBlock .bootloader'))
     setStatus(reconnect ? 'Board disconnected. Waiting for it to come back; press Connect if it does not reconnect by itself.' : 'Not connected', true);
   });
 }
@@ -296,10 +302,10 @@ async function rebootToBootloader(bootStart) {
 }
 
 async function flash(port) {
-  const bar = $_selector('.firmwareBlock .progress');
+  const bar = $_selector('.barBlock .progress');
   bar.hidden = false;
   const boot = await backend.open(port, 921600);
-  const note = $_selector('.flash-status');
+  const note = $_selector('.barBlock .flash-status');
   let flashed = false;
   try {
     const { file, image } = await chosenImage();

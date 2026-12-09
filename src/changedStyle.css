@@ -195,10 +195,11 @@ body{
     display: flex; 
     align-items: center; 
     justify-content: center; 
-    width: 20%;
-    margin-left:1.5em;
-    padding:0.5em;
+    width: 10%;
+    margin-left:1em;
+    padding:0.3em;
     font-size: 1.1em;
+    transform: translateX(0)
 }
 
 .firmwareBlock{
@@ -284,8 +285,6 @@ body{
     border: 1px solid #4B1005;
     cursor:pointer;
     color: #9A9999;
-    padding-left:0.5em;
-    padding-right:0.5em
 }
 
 .nameConsole{
@@ -303,7 +302,12 @@ body{
     display: flex;
 }
 .flashWidth{
-    width: 25%
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    align-items: start;
+    padding-left: 0;
+    align-items: center;
 }
 .explainText{
     line-height: 2;
